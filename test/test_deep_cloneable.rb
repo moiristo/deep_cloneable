@@ -462,6 +462,16 @@ class TestDeepCloneable < Minitest::Test
     assert_nil deep_clone.ship
   end
 
+  def test_should_not_evaluate_conditionals_without_associated_object
+    pirate = Pirate.create(:name => 'Mary Read')
+
+    deep_clone = pirate.deep_clone(:include => [:parrot => { :if => lambda { |parrot| parrot.name == 'Polly' } }])
+    assert_nil deep_clone.parrot
+
+    deep_clone = pirate.deep_clone(:include => { :ship => { :unless => lambda { |ship| ship.name == 'Black Pearl' } } })
+    assert_nil deep_clone.ship
+  end
+
   def test_should_reject_copies_if_conditionals_are_passed_with_associations
     deep_clone = @ship.deep_clone(:include => [:pirates => [:treasures, :mateys, { :unless => lambda { |pirate| pirate.name == 'Jack Sparrow' } }]])
 
