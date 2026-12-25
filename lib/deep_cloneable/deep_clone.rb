@@ -167,7 +167,7 @@ module DeepCloneable
 
     def deep_cloneable_object_for(single_association, conditions)
       object = send(single_association)
-      evaluate_conditions(object, conditions) ? object : nil
+      object if object && evaluate_conditions(object, conditions)
     end
 
     def deep_cloneable_objects_for(many_association, conditions)
